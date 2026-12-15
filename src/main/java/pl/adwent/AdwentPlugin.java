@@ -39,11 +39,11 @@ public final class AdwentPlugin extends JavaPlugin {
         getCommand("kalendarz").setExecutor(cmd);
         getCommand("kalendarz").setTabCompleter(cmd);
 
-        Bukkit.getScheduler().runTask(this, () -> calendars.spawnAll());
-        Bukkit.getScheduler().runTaskTimer(this, () -> calendars.ambient(), 40L, 40L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> calendars.save(), 6000L, 6000L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> calendars.verify(), 200L, 100L);
-        Bukkit.getScheduler().runTaskTimer(this, () -> calendars.flames(), 40L, 6L);
+        Bukkit.getScheduler().runTask(this, (Runnable) () -> calendars.spawnAll());
+        Bukkit.getScheduler().runTaskTimer(this, (Runnable) () -> calendars.ambient(), 40L, 40L);
+        Bukkit.getScheduler().runTaskTimer(this, (Runnable) () -> calendars.save(), 6000L, 6000L);
+        Bukkit.getScheduler().runTaskTimer(this, (Runnable) () -> calendars.verify(), 200L, 100L);
+        Bukkit.getScheduler().runTaskTimer(this, (Runnable) () -> calendars.flames(), 40L, 6L);
         getLogger().info("AdwentCalendars włączony. Kalendarzy: " + calendars.all().size());
     }
 
@@ -72,7 +72,7 @@ public final class AdwentPlugin extends JavaPlugin {
     /** Prosi gracza o wpisanie tekstu na czacie. */
     public void prompt(Player p, String text, Consumer<String> done) {
         prompts.put(p.getUniqueId(), done);
-        Bukkit.getScheduler().runTask(this, p::closeInventory);
+        Bukkit.getScheduler().runTask(this, (Runnable) p::closeInventory);
         Msg.send(p, text + " <dark_gray>(wpisz <white>anuluj</white>, aby przerwać)");
     }
 
