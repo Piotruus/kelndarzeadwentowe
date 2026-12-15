@@ -1,0 +1,21 @@
+name: AdwentCalendars
+version: 1.2.0
+main: pl.adwent.AdwentPlugin
+api-version: '1.21'
+description: Mały, Duży i Ogromny Kalendarz Adwentowy z własnymi teksturami i panelem admina
+commands:
+  adwent:
+    description: Kalendarze adwentowe
+    aliases: [advent]
+    usage: /adwent help
+  kalendarz:
+    description: Twój kalendarz adwentowy i nagrody
+    aliases: [adwentgui]
+    usage: /kalendarz
+permissions:
+  adwent.use:
+    description: Otwieranie drzwiczek
+    default: true
+  adwent.admin:
+    description: Panel administracyjny, stawianie i edycja kalendarzy
+    default: op

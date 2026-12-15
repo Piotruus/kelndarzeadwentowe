@@ -1,0 +1,59 @@
+# =====================================================================
+#  AdwentCalendars - konfiguracja
+#  Wszystko (poza kosmetyką) da się też zmienić w grze: /adwent  (panel)
+# =====================================================================
+
+# Strefa czasowa do sprawdzania daty (kalendarz w trybie DATE)
+timezone: "Europe/Warsaw"
+
+# Jeśli kalendarz po postawieniu patrzy "tyłem" - ustaw 180
+rotation-offset: 0
+
+# Maksymalna skala kalendarza w panelu
+max-scale: 20.0
+
+date-lock:
+  # false = poza grudniem drzwiczki są zablokowane, true = wtedy wszystko otwarte
+  open-outside-december: false
+
+# Przełączniki globalne (zmieniane też w panelu admina -> Ustawienia)
+settings:
+  fullbright: true     # kalendarze zawsze jasne (nawet w ciemności)
+  sounds: true         # dźwięki
+  particles: true      # fajerwerki przy otwarciu
+  announce: false      # ogłoś na czacie otwarcie drzwiczek
+  ambient: true        # padający śnieg i iskry świec
+  label: true          # napis nad kalendarzem
+  catch-up: true       # można otwierać zaległe dni
+  titles: true         # duży napis na ekranie po otwarciu
+  claim-gui: true      # klik w drzwiczki pokazuje podgląd nagrody z przyciskiem "Odbierz"
+  join-reminder: true  # po wejściu przypomina o dostępnych drzwiczkach i nagrodach
+
+# Typy kalendarzy: skala domyślna, liczba drzwiczek (max 24), kolumny
+types:
+  SMALL:
+    scale: 1.0
+    days: 12
+    columns: 4
+  LARGE:
+    scale: 1.8
+    days: 24
+    columns: 6
+  HUGE:
+    scale: 3.0
+    days: 24
+    columns: 6
+
+# Paczka zasobów (tekstury). Gracze MUSZĄ ją mieć, żeby widzieć kalendarze.
+resource-pack:
+  send-on-join: true
+  force: false
+  prompt: "<gold>Paczka z teksturami kalendarzy adwentowych"
+  # Opcja A: własny hosting - wrzuć AdwentPack.zip na serwer WWW i wklej link
+  url: ""
+  sha1: ""             # puste = liczone automatycznie z AdwentPack.zip
+  # Opcja B: serwer hostuje paczkę sam (musisz otworzyć port w firewallu/hostingu)
+  self-host:
+    enabled: false
+    port: 8123
+    public-address: ""   # publiczne IP lub domena serwera, np. "mc.twojserwer.pl"
