@@ -1,7 +1,7 @@
 package pl.adwent;
 
 public enum CalendarType {
-    SMALL("Mały Kalendarz Adwentowy", "small", 1.0, 12, 4),
+    SMALL("Mały Kalendarz Adwentowy", "small", 1.4, 24, 6),
     LARGE("Duży Kalendarz Adwentowy", "large", 1.8, 24, 6),
     HUGE("Ogromny Kalendarz Adwentowy", "huge", 3.0, 24, 6);
 

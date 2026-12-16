@@ -293,6 +293,11 @@ def house(kind):
 
 for k in ("small", "large", "huge"): house(k)
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gui_art
+gui_art.build(PACK)
+
 # pack meta
 with open(f"{PACK}/pack.mcmeta", "w") as fh:
     json.dump({"pack": {"pack_format": 46, "description": "§c§lKalendarze Adwentowe §7- paczka dla pluginu AdwentCalendars",

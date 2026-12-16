@@ -2,12 +2,28 @@
 
 Plugin (Paper / Purpur / Folia-nie, **1.21.4+**) z trzema kalendarzami adwentowymi w 3D i własną paczką tekstur:
 
-1. **Mały Kalendarz Adwentowy** – 12 drzwiczek, skala 1.0
+1. **Mały Kalendarz Adwentowy** – 24 drzwiczki, skala 1.4
 2. **Duży Kalendarz Adwentowy** – 24 drzwiczki, skala 1.8, świeczki
 3. **Ogromny Kalendarz Adwentowy** – 24 drzwiczki, skala 3.0, świeczki, krzaki z bombkami, więcej lampek
 
 Domek z drewnianym dachem, czerwonymi gwiazdami, lampkami, czerwone drzwiczki z numerami. Po otwarciu widać w środku klucz / blok „?” / prezent.
 Każdy gracz ma własny postęp i widzi własne otwarte drzwiczki.
+
+## Co nowego w wersji 1.4
+- **Mały Kalendarz też ma 24 drzwiczki i 24 nagrody** (domyślna skala w świecie wzrosła do 1.4, żeby drzwiczki były czytelne). Jego okno ma siatkę 8×3 prezentów z numerami oraz zimową scenkę (domek, choinki, świece, księżyc). Nagrody w Małym pozostają niespodzianką do otwarcia.
+- Istniejące kalendarze zachowują swoją skalę, nowe dostają 1.4. Nagrody dni 13-24 w Małym są generowane domyślnie, a edytujesz je w panelu (Edytor nagród).
+
+## Co nowego w wersji 1.3 (okna z teksturami)
+Okna kalendarza mają własne tła narysowane w paczce tekstur, a ich bogactwo rośnie z rozmiarem kalendarza:
+- **Mały** - urocze okno z drewnianą ramką, girlandą i zimową scenką, 24 prezenty z numerami. Nagroda jest niespodzianką do czasu otwarcia.
+- **Duży** - ciemne okno z plakietką „KALENDARZ ADWENTOWY”. **Podgląd nagrody w każdym z 24 dni** (ikona nagrody + kolorowa plakietka z numerem: złota = do odebrania, zielona = odebrane, czerwona = zablokowane, szara = nie do nadrobienia).
+- **Ogromny** - to samo co Duży plus wielkie dekoracje wokół okna: szyld, świece, choinki z lampkami, stosy prezentów i śnieg.
+- Okno odbioru nagrody („PREZENT”) ma własne tło w trzech wersjach kolorystycznych.
+- Gracz bez paczki tekstur dostaje zwykłe okno z ramką (przełącznik *Okna z teksturami* w ustawieniach).
+
+**Ładniejsze powiadomienia:** ramka z gradientem i listą nagród po otwarciu drzwiczek, tytuł z nagrodą na ekranie, komunikaty blokad na action barze, klikalny przycisk [ OTWÓRZ KALENDARZ ], przypomnienie po wejściu oraz alert o nowym dniu (gdy zacznie się kolejny dzień grudnia, gracze online dostają powiadomienie z dźwiękiem).
+
+Grafikę okien generuje `tools/gui_art.py`. Podgląd makiet: `python3 tools/preview_gui.py <folder>` (to makiety, nie zrzuty z gry).
 
 ## Co nowego w wersji 1.2
 **Dla graczy**
@@ -32,7 +48,7 @@ Każdy gracz ma własny postęp i widzi własne otwarte drzwiczki.
 - Ochrona przed spamem klikania w drzwiczki
 
 ## Instalacja
-1. Zbuduj plugin (patrz niżej) i wrzuć `AdwentCalendars-1.1.0.jar` do `plugins/`.
+1. Zbuduj plugin (patrz niżej) i wrzuć `AdwentCalendars-1.4.0.jar` do `plugins/`.
 2. Uruchom serwer. W `plugins/AdwentCalendars/` pojawi się `AdwentPack.zip` (paczka tekstur) i log z jej SHA-1.
 3. **Paczka tekstur** – gracze muszą ją mieć. Dwie opcje w `config.yml`:
    - `resource-pack.url` – wrzuć `AdwentPack.zip` na dowolny hosting (np. GitHub Releases, własny WWW) i wklej link,
@@ -41,7 +57,7 @@ Każdy gracz ma własny postęp i widzi własne otwarte drzwiczki.
 4. `/adwent` – panel administracyjny.
 
 ## Budowanie
-- **Maven:** `mvn package` → `target/AdwentCalendars-1.1.0.jar` (Java 21)
+- **Maven:** `mvn package` → `target/AdwentCalendars-1.4.0.jar` (Java 21)
 - **Bez instalowania czegokolwiek:** wrzuć ten folder na GitHub – workflow `.github/workflows/build.yml` zbuduje jar (zakładka *Actions* → *Artifacts*).
 
 ## Stawianie

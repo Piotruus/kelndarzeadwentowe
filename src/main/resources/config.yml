@@ -28,13 +28,15 @@ settings:
   titles: true         # duży napis na ekranie po otwarciu
   claim-gui: true      # klik w drzwiczki pokazuje podgląd nagrody z przyciskiem "Odbierz"
   join-reminder: true  # po wejściu przypomina o dostępnych drzwiczkach i nagrodach
+  new-day-alert: true  # o północy powiadamia graczy online o nowych drzwiczkach
+  custom-gui: true     # okna z własnymi teksturami (gracz bez paczki dostaje zwykłe okno)
 
 # Typy kalendarzy: skala domyślna, liczba drzwiczek (max 24), kolumny
 types:
   SMALL:
-    scale: 1.0
-    days: 12
-    columns: 4
+    scale: 1.4
+    days: 24
+    columns: 6
   LARGE:
     scale: 1.8
     days: 24

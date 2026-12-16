@@ -60,6 +60,12 @@ public final class MainListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         plugin.takePrompt(e.getPlayer().getUniqueId());
+        plugin.calendars().packForget(e.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onPack(PlayerResourcePackStatusEvent e) {
+        plugin.calendars().packStatus(e.getPlayer(), e.getStatus());
     }
 
     // ---------------------------------------------------------------- klik w drzwiczki

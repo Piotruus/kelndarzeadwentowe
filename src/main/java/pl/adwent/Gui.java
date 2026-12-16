@@ -604,9 +604,11 @@ public final class Gui {
                 {"label", "Napis nad kalendarzem", "Nazwa unosząca się nad kalendarzem."},
                 {"catch-up", "Nadrabianie zaległości", "Można otwierać dni z przeszłości."},
                 {"claim-gui", "Okno odbioru nagrody", "Klik w drzwiczki pokazuje podgląd nagrody."},
-                {"join-reminder", "Przypomnienie po wejściu", "Informuj o dostępnych drzwiczkach."}
+                {"join-reminder", "Przypomnienie po wejściu", "Informuj o dostępnych drzwiczkach."},
+                {"new-day-alert", "Alert o nowym dniu", "Powiadom graczy online o nowych drzwiczkach."},
+                {"custom-gui", "Okna z teksturami", "Piękne tła okien (wymaga paczki tekstur)."}
         };
-        private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 22, 24};
+        private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24};
 
         public Settings(AdwentPlugin plugin) {
             super(plugin);

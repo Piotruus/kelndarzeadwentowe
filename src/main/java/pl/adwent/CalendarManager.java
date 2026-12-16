@@ -7,6 +7,7 @@ import org.bukkit.*;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -36,6 +37,8 @@ public final class CalendarManager {
     private final Map<UUID, Long> lastUse = new HashMap<>();
     private final Map<UUID, List<ItemStack>> pending = new HashMap<>();
     private final LinkedList<String> activity = new LinkedList<>();
+    private final Set<UUID> packLoaded = new HashSet<>();
+    private int lastAlertDay = -1;
 
     public enum DayState { CLAIMED, AVAILABLE, FUTURE, MISSED, CLOSED }
 
@@ -470,7 +473,7 @@ public final class CalendarManager {
         lastUse.put(p.getUniqueId(), now);
         Set<Integer> done = c.opened.computeIfAbsent(p.getUniqueId(), k -> new HashSet<>());
         if (done.contains(day)) {
-            Msg.send(p, "<yellow>Te drzwiczki (<white>" + day + "</white>) już otworzyłeś!");
+            Msg.bar(p, "<yellow>✔ Te drzwiczki (<white>" + day + "</white>) już otworzyłeś!");
             if (flag("sounds")) p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1.2f);
             return;
         }
@@ -479,9 +482,9 @@ public final class CalendarManager {
             boolean catchUp = flag("catch-up") || avail >= 99;
             boolean ok = catchUp ? day <= avail : day == avail;
             if (!ok) {
-                if (avail == 0) Msg.send(p, "<red>Kalendarz otworzy się dopiero <white>1 grudnia</white>!");
-                else if (day > avail) Msg.send(p, "<red>Te drzwiczki otworzą się <white>" + day + " grudnia</white>!");
-                else Msg.send(p, "<red>Tych drzwiczek nie można już otworzyć (brak nadrabiania zaległości).");
+                if (avail == 0) Msg.bar(p, "<red>🔒 Kalendarz otworzy się dopiero <white>1 grudnia</white>!");
+                else if (day > avail) Msg.bar(p, "<red>🔒 Te drzwiczki otworzą się <white>" + day + " grudnia</white>!");
+                else Msg.bar(p, "<red>✖ Tych drzwiczek nie można już otworzyć.");
                 if (flag("sounds")) p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 0.9f);
                 return;
             }
@@ -505,25 +508,7 @@ public final class CalendarManager {
                     .replace("{day}", String.valueOf(day)).replace("{calendar}", c.id);
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), run);
         }
-        Msg.send(p, "<green>Otworzyłeś drzwiczki <gold><bold>" + day + "</bold></gold>!");
-        if (!r.items.isEmpty()) {
-            Component line = Msg.c(Msg.PREFIX + "<gray>Nagroda: ");
-            boolean first = true;
-            for (ItemStack it : r.items) {
-                if (!first) line = line.append(Component.text(", ", NamedTextColor.DARK_GRAY));
-                first = false;
-                ItemMeta im = it.getItemMeta();
-                Component nm = (im != null && im.hasDisplayName() && im.displayName() != null)
-                        ? im.displayName() : Component.translatable(it.getType().translationKey());
-                line = line.append(Component.text(it.getAmount() + "x ", NamedTextColor.GOLD)).append(nm.colorIfAbsent(NamedTextColor.WHITE));
-            }
-            p.sendMessage(line);
-        }
-        if (r.message != null && !r.message.isBlank()) p.sendMessage(Msg.c(r.message.replace("{player}", Msg.esc(p.getName()))));
-        if (flag("titles")) {
-            p.showTitle(Title.title(Msg.c(Msg.g("Dzień " + day, "#ff4d4d", "#ffd166")), Msg.c("<gray>Drzwiczki otwarte!"),
-                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1500), Duration.ofMillis(400))));
-        }
+        notifyOpened(p, c, day, r);
 
         ItemDisplay cl = c.closed.get(day), op = c.open.get(day);
         if (cl != null && op != null) {
@@ -558,6 +543,100 @@ public final class CalendarManager {
         }
     }
 
+
+    // ------------------------------------------------------------------ powiadomienia
+    private void notifyOpened(Player p, AdventCalendar c, int day, RewardManager.Reward r) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Msg.c("  " + Msg.g("❄ " + c.type.display + " ❄", "#ff4d4d", "#ffd166")));
+        lines.add(Msg.c("  <gray>Otworzyłeś drzwiczki <gold><bold>#" + day + "</bold></gold><gray>!"));
+        if (!r.items.isEmpty() || !r.commands.isEmpty()) {
+            lines.add(Msg.c(""));
+            lines.add(Msg.c("  " + Msg.gl("🎁 Twoja nagroda:", "#ffd166", "#ff9f43")));
+            for (Component l : PlayerGui.rewardLines(r)) lines.add(Component.text("   ").append(l));
+        }
+        if (r.message != null && !r.message.isBlank()) {
+            lines.add(Msg.c(""));
+            lines.add(Component.text("  ").append(Msg.c(r.message.replace("{player}", Msg.esc(p.getName())))));
+        }
+        lines.add(Msg.c(""));
+        lines.add(Msg.c("  " + Msg.OPEN_BTN));
+        p.sendMessage(Msg.c(Msg.BAR));
+        for (Component l : lines) p.sendMessage(l);
+        p.sendMessage(Msg.c(Msg.BAR));
+        Msg.bar(p, Msg.g("🎁 Dzień #" + day + " odebrany!", "#43e97b", "#38f9d7"));
+        if (flag("titles")) {
+            Component sub = Msg.c("<gray>Drzwiczki otwarte!");
+            if (!r.items.isEmpty()) {
+                ItemStack it = r.items.get(0);
+                ItemMeta im = it.getItemMeta();
+                Component nm = (im != null && im.hasDisplayName() && im.displayName() != null)
+                        ? im.displayName() : Component.translatable(it.getType().translationKey());
+                sub = Component.text(it.getAmount() + "x ", NamedTextColor.GOLD).append(nm.colorIfAbsent(NamedTextColor.WHITE));
+                if (r.items.size() > 1) sub = sub.append(Component.text("  +" + (r.items.size() - 1), NamedTextColor.GRAY));
+            }
+            p.showTitle(Title.title(Msg.c(Msg.g("Dzień #" + day, "#ff4d4d", "#ffd166")), sub,
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1800), Duration.ofMillis(500))));
+        }
+    }
+
+    private void alertBox(Player p, String headline, int avail, int pend) {
+        List<String> lines = new ArrayList<>();
+        lines.add("  " + Msg.g("❄ KALENDARZ ADWENTOWY ❄", "#ff4d4d", "#ffd166"));
+        lines.add("  <gray>" + headline);
+        if (avail > 0) lines.add("  <gray>Do otwarcia: <gold><bold>" + avail + "</bold></gold> <gray>drzwiczek");
+        if (pend > 0) lines.add("  <gray>Nieodebrane nagrody: <gold>" + pend + "</gold> <dark_gray>(/kalendarz odbierz)");
+        lines.add("");
+        lines.add("  " + Msg.OPEN_BTN);
+        Msg.box(p, lines.toArray(new String[0]));
+        if (flag("sounds")) p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.4f);
+    }
+
+    private int availableCount(Player p) {
+        int avail = 0;
+        for (AdventCalendar c : calendars.values()) {
+            if (!c.spawned() || c.mode != AdventCalendar.UnlockMode.DATE) continue;
+            for (int d = 1; d <= days(c.type); d++) if (state(p.getUniqueId(), c, d) == DayState.AVAILABLE) avail++;
+        }
+        return avail;
+    }
+
+    /** Co minutę sprawdza, czy zaczął się nowy dzień grudnia, i powiadamia graczy. */
+    public void tickNewDay() {
+        if (!flag("new-day-alert")) return;
+        ZoneId zone;
+        try {
+            zone = ZoneId.of(plugin.getConfig().getString("timezone", "Europe/Warsaw"));
+        } catch (Exception ex) {
+            zone = ZoneId.systemDefault();
+        }
+        LocalDate now = LocalDate.now(zone);
+        if (now.getMonthValue() != 12) { lastAlertDay = -1; return; }
+        int dom = now.getDayOfMonth();
+        if (lastAlertDay == -1) { lastAlertDay = dom; return; }
+        if (dom == lastAlertDay) return;
+        lastAlertDay = dom;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            int avail = availableCount(p);
+            if (avail > 0) alertBox(p, "Nowy dzień grudnia - <gold>drzwiczki #" + dom + "</gold> są już dostępne!", avail, pendingCount(p.getUniqueId()));
+        }
+    }
+
+    // ------------------------------------------------------------------ paczka tekstur / własne okna
+    public void packStatus(Player p, PlayerResourcePackStatusEvent.Status st) {
+        if (st == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) packLoaded.add(p.getUniqueId());
+        else if (st == PlayerResourcePackStatusEvent.Status.DECLINED || st == PlayerResourcePackStatusEvent.Status.FAILED_DOWNLOAD) packLoaded.remove(p.getUniqueId());
+    }
+
+    public void packForget(UUID u) {
+        packLoaded.remove(u);
+    }
+
+    /** Czy pokazać okna z własnymi teksturami (gracz ma paczkę albo serwer jej nie wysyła). */
+    public boolean useCustomGui(Player p) {
+        if (!flag("custom-gui")) return false;
+        if (plugin.pack().url().isEmpty()) return true;
+        return packLoaded.contains(p.getUniqueId());
+    }
 
     // ------------------------------------------------------------------ stany dni, skrzynia nagród, dziennik
     public DayState state(UUID u, AdventCalendar c, int day) {
@@ -633,13 +712,8 @@ public final class CalendarManager {
     public void remind(Player p) {
         if (!flag("join-reminder")) return;
         int pend = pendingCount(p.getUniqueId());
-        if (pend > 0) Msg.send(p, "Masz <gold>" + pend + "</gold> nieodebranych przedmiotów! <white>/kalendarz odbierz");
-        int avail = 0;
-        for (AdventCalendar c : calendars.values()) {
-            if (!c.spawned() || c.mode != AdventCalendar.UnlockMode.DATE) continue;
-            for (int d = 1; d <= days(c.type); d++) if (state(p.getUniqueId(), c, d) == DayState.AVAILABLE) avail++;
-        }
-        if (avail > 0) Msg.send(p, "Czeka na Ciebie <gold>" + avail + "</gold> drzwiczek do otwarcia! <white>/kalendarz");
+        int avail = availableCount(p);
+        if (avail > 0 || pend > 0) alertBox(p, "Witaj ponownie, <white>" + Msg.esc(p.getName()) + "</white>!", avail, pend);
     }
 
     /** Otwiera menu gracza: najbliższy kalendarz albo wybór. */
