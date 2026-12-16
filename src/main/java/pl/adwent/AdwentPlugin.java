@@ -73,7 +73,7 @@ public final class AdwentPlugin extends JavaPlugin {
     /** Prosi gracza o wpisanie tekstu na czacie. */
     public void prompt(Player p, String text, Consumer<String> done) {
         prompts.put(p.getUniqueId(), done);
-        Bukkit.getScheduler().runTask(this, p::closeInventory);
+        Bukkit.getScheduler().runTask(this, () -> p.closeInventory());
         Msg.send(p, text + " <dark_gray>(wpisz <white>anuluj</white>, aby przerwać)");
     }
 
